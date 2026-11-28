@@ -29,6 +29,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 class OffsetDateTimeDeserializerTest {
 
@@ -137,6 +142,61 @@ class OffsetDateTimeDeserializerTest {
         assertNull(deserializer.parseOffsetDateTime(null, formatter));
         assertNull(deserializer.parseOffsetDateTime("", formatter));
         assertNull(deserializer.parseOffsetDateTime("   ", formatter));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @DisplayName("parseOffsetDateTime - le date inesistenti sono rifiutate")
+    @ValueSource(strings = {
+            "2026-02-30T10:00:00.000+01:00",
+            "2026-02-30T10:00:00Z",
+            "2026-02-29T10:00:00",
+            "2026-04-31T10:00:00",
+            "2026-06-31T10:00+02:00",
+            "2028-02-30T10:00" })
+    void parseOffsetDateTime_nonExistentDate(String value) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateTimePatterns.PATTERN_TIMESTAMP_3_YYYY_MM_DD_T_HH_MM_SS_SSSXXX);
+
+        assertThrows(DateTimeParseException.class, () -> deserializer.parseOffsetDateTime(value, formatter));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @DisplayName("parseOffsetDateTime - le date inesistenti sono rifiutate anche con formato personalizzato")
+    @ValueSource(strings = { "30/02/2026 10:30:00", "31/04/2026 10:30:00" })
+    void parseOffsetDateTime_nonExistentDateCustomFormat(String value) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+        assertThrows(DateTimeParseException.class, () -> deserializer.parseOffsetDateTime(value, formatter));
+    }
+
+    @Test
+    @DisplayName("parseOffsetDateTime - il 29 febbraio di un anno bisestile e' valido")
+    void parseOffsetDateTime_leapDay() {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(DateTimePatterns.PATTERN_TIMESTAMP_3_YYYY_MM_DD_T_HH_MM_SS_SSSXXX);
+
+        assertEquals(OffsetDateTime.parse("2028-02-29T10:00:00.000+01:00"),
+                deserializer.parseOffsetDateTime("2028-02-29T10:00:00.000+01:00", formatter));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @DisplayName("deserialize - i valori non testuali sono rifiutati")
+    @ValueSource(strings = { "1752530400", "1752530400.5", "true", "[\"2026-07-15T10:00:00Z\"]", "{}" })
+    void deserialize_nonStringValue(String json) {
+        JsonMapper mapper = mapper();
+
+        assertThrows(MismatchedInputException.class, () -> mapper.readValue(json, OffsetDateTime.class));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @DisplayName("deserialize - un valore nullo o vuoto non ha data")
+    @ValueSource(strings = { "null", "\"\"", "\"   \"" })
+    void deserialize_noValue(String json) {
+        assertNull(mapper().readValue(json, OffsetDateTime.class));
+    }
+
+    private static JsonMapper mapper() {
+        return JsonMapper.builder()
+                .addModule(new SimpleModule().addDeserializer(OffsetDateTime.class, new OffsetDateTimeDeserializer()))
+                .build();
     }
 
     @Test
