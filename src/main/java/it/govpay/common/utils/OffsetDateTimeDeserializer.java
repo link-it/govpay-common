@@ -24,6 +24,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoField;
 import java.util.Locale;
 
@@ -39,6 +40,7 @@ import tools.jackson.databind.deser.std.StdScalarDeserializer;
  * Also handles dates without seconds (e.g., 2025-12-09T00:00+01:00).
  * Dates without timezone information are in the {@value DateTimePatterns#DEFAULT_TIME_ZONE}
  * time zone, daylight saving time included.
+ * Non-existent dates (e.g., February 30th) and values other than strings are rejected.
  * <p>
  * Parsing strategies (in order):
  * <ol>
@@ -70,7 +72,7 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
      * - Timezone offset (XXX format like +01:00 or Z)
      */
     private static final DateTimeFormatter FLEXIBLE_OFFSET_FORMATTER = new DateTimeFormatterBuilder()
-            .appendPattern("yyyy-MM-dd'T'HH:mm")
+            .appendPattern("uuuu-MM-dd'T'HH:mm")
             .optionalStart()
             .appendPattern(":ss")
             .optionalEnd()
@@ -78,7 +80,8 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
             .appendFraction(ChronoField.NANO_OF_SECOND, 0, 9, true)
             .optionalEnd()
             .appendOffset("+HH:MM", "Z")
-            .toFormatter(Locale.getDefault());
+            .toFormatter(Locale.getDefault())
+            .withResolverStyle(ResolverStyle.STRICT);
 
     /**
      * Flexible formatter for LocalDateTime without timezone:
@@ -86,14 +89,15 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
      * - Optional milliseconds (1-9 digits)
      */
     private static final DateTimeFormatter FLEXIBLE_LOCAL_FORMATTER = new DateTimeFormatterBuilder()
-            .appendPattern("yyyy-MM-dd'T'HH:mm")
+            .appendPattern("uuuu-MM-dd'T'HH:mm")
             .optionalStart()
             .appendPattern(":ss")
             .optionalEnd()
             .optionalStart()
             .appendFraction(ChronoField.NANO_OF_SECOND, 0, 9, true)
             .optionalEnd()
-            .toFormatter(Locale.getDefault());
+            .toFormatter(Locale.getDefault())
+            .withResolverStyle(ResolverStyle.STRICT);
 
     /**
      * Default constructor using flexible timestamp format with variable milliseconds.
@@ -114,11 +118,10 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
 
     @Override
     public OffsetDateTime deserialize(JsonParser jsonParser, DeserializationContext deserializationContext) {
-        JsonToken currentToken = jsonParser.currentToken();
-        if (currentToken == JsonToken.VALUE_STRING) {
+        if (jsonParser.currentToken() == JsonToken.VALUE_STRING) {
             return parseOffsetDateTime(jsonParser.getString(), this.formatter);
         }
-        return null;
+        return (OffsetDateTime) deserializationContext.handleUnexpectedToken(OffsetDateTime.class, jsonParser);
     }
 
     /**
@@ -141,10 +144,11 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
         }
 
         String dateString = value.trim();
+        DateTimeFormatter strictFormatter = strict(formatter);
 
         // First attempt: parse with provided formatter
         try {
-            return OffsetDateTime.parse(dateString, formatter);
+            return OffsetDateTime.parse(dateString, strictFormatter);
         } catch (DateTimeParseException e1) {
             // Continue to next attempt
         }
@@ -166,7 +170,7 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
 
         // Fourth attempt: try with original formatter as LocalDateTime
         try {
-            return inDefaultZone(LocalDateTime.parse(dateString, formatter));
+            return inDefaultZone(LocalDateTime.parse(dateString, strictFormatter));
         } catch (DateTimeParseException e4) {
             // All attempts failed, throw descriptive exception
             throw new DateTimeParseException(
@@ -174,6 +178,18 @@ public class OffsetDateTimeDeserializer extends StdScalarDeserializer<OffsetDate
                     dateString,
                     0);
         }
+    }
+
+    /**
+     * The given formatter, rejecting non-existent dates. The era is defaulted because the
+     * strict resolution of a year-of-era pattern ({@code yyyy}) requires it.
+     */
+    private static DateTimeFormatter strict(DateTimeFormatter formatter) {
+        return new DateTimeFormatterBuilder()
+                .append(formatter)
+                .parseDefaulting(ChronoField.ERA, 1)
+                .toFormatter(formatter.getLocale())
+                .withResolverStyle(ResolverStyle.STRICT);
     }
 
     private static OffsetDateTime inDefaultZone(LocalDateTime localDateTime) {
