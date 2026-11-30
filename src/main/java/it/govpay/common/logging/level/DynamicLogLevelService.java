@@ -51,7 +51,7 @@ import lombok.extern.slf4j.Slf4j;
  * {@code /actuator/loggers} di Spring Boot, che agisce solo sul nodo interrogato.
  *
  * <p>L'ambito e' limitato ai logger sotto i prefissi di
- * {@link DynamicLogLevelProperties#getLoggerGestiti()}: BP-LOG-1 richiede che la
+ * {@code govpay.logging.livelli-dinamici.logger-gestiti} ({@link DynamicLogLevelProperties}): BP-LOG-1 richiede che la
  * gestione dinamica riguardi i log critici per l'operativita', non l'intera
  * applicazione. Una richiesta fuori ambito viene rifiutata con
  * {@link IllegalArgumentException}.

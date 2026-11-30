@@ -337,7 +337,7 @@ public abstract class AbstractBatchController {
      * Richiede l'annullamento cooperativo di una JobExecution.
      * <p>
      * Best-effort: la richiesta viene solo segnalata (vedi
-     * {@link JobExecutionHelper#stopExecution(long)}), non blocca in
+     * {@link JobExecutionHelper#stopExecution(JobExecution)}), non blocca in
      * attesa dell'effettivo arresto.
      */
     @DeleteMapping("/executions/{executionId}")
