@@ -1,5 +1,8 @@
 2026-11-30  Giuliano Pintori <pintori@link.it>
 
+	* [Release]
+	Rilasciata versione 2.0.4.
+
 	* [Persistenza] Fuso delle date sul database. Le colonne TIMESTAMP senza
 	time zone contengono l'ora locale Europe/Rome: la nuova
 	DatabaseTimezoneAutoConfiguration imposta, se l'applicazione non le ha
