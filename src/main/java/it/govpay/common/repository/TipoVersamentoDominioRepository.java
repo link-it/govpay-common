@@ -51,7 +51,7 @@ public interface TipoVersamentoDominioRepository extends JpaRepository<TipoVersa
             @Param("codTipoVersamento") String codTipoVersamento, @Param("dominioId") Long dominioId);
 
     /**
-     * Come {@link #findById(Long)} ma con {@code tipoVersamento} caricato eagerly
+     * Come {@link #findById(Object)} ma con {@code tipoVersamento} caricato eagerly
      * ({@code join fetch}) — stessa ragione di {@link #findByCodTipoVersamentoAndDominioId}.
      *
      * @param id id dell'override

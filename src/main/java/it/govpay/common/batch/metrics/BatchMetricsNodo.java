@@ -42,7 +42,7 @@ public record BatchMetricsNodo(String valore, String fonte) {
      *   <li>{@code govpay.metrics.batch.nodo}, per i progetti che configurano il
      *       cluster-id con un'altra property;</li>
      *   <li>{@value #PROPERTY_CLUSTER_ID}, la property dei progetti batch;</li>
-     *   <li>{@link BatchJobProperties#getClusterId()}, se c'e' un unico bean;</li>
+     *   <li>{@code clusterId} di {@link BatchJobProperties}, se c'e' un unico bean;</li>
      *   <li>il cluster-id predefinito del nodo ({@link ClusterIdPredefinito}).</li>
      * </ol>
      * Le prime due sono lette dall'{@link Environment} perche' i progetti
