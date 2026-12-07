@@ -98,7 +98,7 @@ Coordinate Maven:
 </dependency>
 ```
 
-La versione corrente di sviluppo è `2.0.5-SNAPSHOT` (pom su `main`); i progetti GovPay la impostano con la proprietà `govpay-common.version`. Le versioni SNAPSHOT sono pubblicate su `https://central.sonatype.com/repository/maven-snapshots`.
+La versione corrente di sviluppo è `2.0.6-SNAPSHOT` (pom su `main`); i progetti GovPay la impostano con la proprietà `govpay-common.version`. Le versioni SNAPSHOT sono pubblicate su `https://central.sonatype.com/repository/maven-snapshots`.
 
 I moduli Spring Batch e Mail dipendono da `spring-boot-starter-batch` e `spring-boot-starter-mail`, dichiarati come opzionali: il progetto che li usa deve aggiungerli alle proprie dipendenze. I driver JDBC sono in scope `provided`.
 
