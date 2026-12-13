@@ -22,7 +22,8 @@ import java.time.ZoneId;
 import java.util.Map;
 import java.util.TimeZone;
 
-import org.hibernate.cfg.AvailableSettings;
+import org.hibernate.cfg.JdbcSettings;
+import org.hibernate.cfg.MappingSettings;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
@@ -55,8 +56,8 @@ public class DatabaseTimezoneAutoConfiguration {
     @Bean
     public HibernatePropertiesCustomizer databaseTimezoneCustomizer() {
         return properties -> {
-            impostaSeAssente(properties, AvailableSettings.JDBC_TIME_ZONE, DateTimePatterns.DEFAULT_TIME_ZONE);
-            impostaSeAssente(properties, AvailableSettings.TIMEZONE_DEFAULT_STORAGE, STORAGE_NORMALIZE);
+            impostaSeAssente(properties, JdbcSettings.JDBC_TIME_ZONE, DateTimePatterns.DEFAULT_TIME_ZONE);
+            impostaSeAssente(properties, MappingSettings.TIMEZONE_DEFAULT_STORAGE, STORAGE_NORMALIZE);
         };
     }
 

@@ -41,6 +41,8 @@
 
     <properties>
         <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <!-- Sonar: gli script della pipeline non sono codice della libreria -->
+        <sonar.exclusions>.github/**</sonar.exclusions>
         <!-- OWASP: directory dei falsi positivi / vulnerabilita' non applicabili (un file per CVE) -->
         <owasp.falsePositives.dir>src/main/resources/owasp/falsePositives</owasp.falsePositives.dir>
     </properties>

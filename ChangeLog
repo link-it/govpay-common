@@ -1,3 +1,13 @@
+2026-12-13  Giuliano Pintori <pintori@link.it>
+
+	* [Qualita']
+	Correzioni delle segnalazioni HIGH del SonarQube locale:
+	- DatabaseTimezoneAutoConfiguration usa JdbcSettings.JDBC_TIME_ZONE e
+	MappingSettings.TIMEZONE_DEFAULT_STORAGE al posto delle stesse costanti
+	lette tramite AvailableSettings (java:S3252), stesso comportamento.
+	- pom.xml: sonar.exclusions su .github/**, perche' gli script della
+	pipeline (analyze_licenses.py) non sono codice della libreria.
+
 2026-12-09  Giuliano Pintori <pintori@link.it>
 
 	* [Build] La creazione della GitHub release usa il token automatico del
