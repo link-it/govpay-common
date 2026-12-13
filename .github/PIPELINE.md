@@ -28,6 +28,9 @@ Il workflow principale (`.github/workflows/maven.yml`) esegue i seguenti passagg
    - Scansione SonarCloud per analisi statica del codice
    - Verifica qualità, bugs, vulnerabilità, code smells
    - Report di copertura del codice
+   - **Quality gate bloccante** (`sonar.qualitygate.wait=true`): se il gate e' rosso il job
+     `build` fallisce e snapshot, release e tag non partono. Vale per push e PR su `main`,
+     `3.10.x` e `3.11.x`; le PR da fork (senza `SONAR_TOKEN`) saltano lo scan
 
 5. **License Analysis**
    - Download delle informazioni sulle licenze delle dipendenze
@@ -89,7 +92,15 @@ Configura i seguenti secrets nel repository GitHub (Settings -> Secrets and vari
 1. Importa il progetto su SonarCloud
 2. Configura l'organizzazione: `link-it`
 3. Verifica che il projectKey sia: `link-it_govpay-common`
-4. Il file `sonar-project.properties` contiene la configurazione
+4. La configurazione dello scan e' negli argomenti dello step `SonarCloud Scan` di
+   `.github/workflows/maven.yml`; `sonar.projectVersion` e' la versione del pom
+5. Rami a vita lunga (Administration → Branches and Pull Requests): pattern
+   `(main|[0-9]+\.[0-9]+\.x)`, cosi' i rami di linea hanno un gate proprio e non il
+   confronto con `main`
+6. Codice nuovo dei rami a vita lunga: "Previous version", cioe' le modifiche dall'ultimo
+   cambio di versione del pom (il rilascio precedente)
+7. Per bloccare il merge di una PR con il gate rosso, rendere obbligatorio il check `build`
+   nelle regole dei rami su GitHub
 
 ## Trigger della Pipeline
 
@@ -272,6 +283,13 @@ Se l'analisi identifica problemi:
 - Verificare che `SONAR_TOKEN` sia configurato correttamente
 - Controllare che l'organizzazione e projectKey siano corretti
 - Verificare che il report JaCoCo sia generato: `target/site/jacoco/jacoco.xml`
+
+### Quality gate fallito
+- Lo step `SonarCloud Scan` fallisce con `QUALITY GATE STATUS: FAILED` e il link al progetto
+- Aprire il link: le condizioni rosse riguardano il codice nuovo (issue, hotspot da rivedere,
+  copertura sotto l'80%, duplicazione sopra il 3%)
+- Correggere sul ramo e ripushare; un falso positivo si segnala su SonarCloud o con
+  `sonar.issue.ignore.multicriteria` nel pom, con un commento che spieghi il motivo
 
 ### Release non viene creata
 - Verificare che il workflow abbia `permissions: contents: write` (la release usa `github.token`)

@@ -1,5 +1,12 @@
 2026-12-13  Giuliano Pintori <pintori@link.it>
 
+	* [Build] Il quality gate di SonarCloud blocca la pipeline: lo scan
+	aspetta l'esito del gate (sonar.qualitygate.wait) e con il gate rosso il
+	job build fallisce, quindi snapshot, release e tag non partono. Lo scan
+	riceve la versione del pom (sonar.projectVersion) e si salta per le PR da
+	fork, che non hanno SONAR_TOKEN. PIPELINE.md aggiornato con le
+	impostazioni da fare su SonarCloud e GitHub.
+
 	* [Qualita']
 	Correzioni delle segnalazioni HIGH del SonarQube locale:
 	- DatabaseTimezoneAutoConfiguration usa JdbcSettings.JDBC_TIME_ZONE e
