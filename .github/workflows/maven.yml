@@ -90,7 +90,15 @@ jobs:
         mkdir -p target/dependency
         mvn dependency:copy-dependencies -DoutputDirectory=target/dependency
 
+    - name: Read project version from pom.xml
+      id: versione
+      run: echo "version=$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)" >> "$GITHUB_OUTPUT"
+
+    # Il quality gate blocca la pipeline: con il gate rosso lo step fallisce, il job
+    # build fallisce e snapshot, release e tag non partono.
+    # Le PR da fork non ricevono SONAR_TOKEN: lo scan si salta.
     - name: SonarCloud Scan
+      if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
       uses: SonarSource/sonarqube-scan-action@v8
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -106,6 +114,9 @@ jobs:
           -Dsonar.coverage.exclusions=**/test/**,**/*Test*.java
           -Dsonar.java.source=21
           -Dsonar.java.libraries=target/dependency
+          -Dsonar.projectVersion=${{ steps.versione.outputs.version }}
+          -Dsonar.qualitygate.wait=true
+          -Dsonar.qualitygate.timeout=300
 
     - name: License Analysis
       run: |
