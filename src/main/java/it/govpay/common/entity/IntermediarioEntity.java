@@ -23,6 +23,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "intermediari")
@@ -68,4 +69,14 @@ public class IntermediarioEntity {
 
     @Column(name = "abilitato", nullable = false)
     private Boolean abilitato;
+
+    /**
+     * Password (hash SHA-512 crypt, come {@code utenze.password}) con cui l'intermediario si
+     * autentica in BASIC sul canale Nodo di govpay-pafornode-api. Solo per simulazione,
+     * sviluppo e collaudo; null negli altri casi. Esclusa da {@code toString} per non finire
+     * nei log.
+     */
+    @ToString.Exclude
+    @Column(name = "password", length = 255)
+    private String password;
 }

@@ -27,6 +27,7 @@ CREATE TABLE intermediari
 	principal VARCHAR(4000) NOT NULL,
 	principal_originale VARCHAR(4000) NOT NULL,
 	abilitato BOOLEAN NOT NULL,
+	password VARCHAR(255),
 	id BIGINT DEFAULT nextval('seq_intermediari') NOT NULL,
 	CONSTRAINT unique_intermediari_1 UNIQUE (cod_intermediario),
 	CONSTRAINT pk_intermediari PRIMARY KEY (id)
