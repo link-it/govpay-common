@@ -1,3 +1,11 @@
+2026-12-16  Giuliano Pintori <pintori@link.it>
+
+	* [Anagrafica] IntermediarioEntity: nuova colonna password (intermediari,
+	GovPay 3.11.0), hash SHA-512 crypt come utenze.password. La usa
+	govpay-pafornode-api per l'autenticazione BASIC del Nodo in simulazione,
+	sviluppo e collaudo (govpay.pafornode.nodo.basic.enabled). Esclusa da
+	toString.
+
 2026-12-13  Giuliano Pintori <pintori@link.it>
 
 	* [Build] Il quality gate di SonarCloud blocca la pipeline: lo scan
